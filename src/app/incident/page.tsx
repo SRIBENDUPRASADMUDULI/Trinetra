@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import { TerminalCard } from '@/components/ui/terminal-card'
 import { InfoExplain } from '@/components/ui/InfoExplain'
+import { Helpline1930Modal } from '@/components/incident/Helpline1930Modal'
+import { GoldenHourModal } from '@/components/incident/GoldenHourModal'
 import { useLang } from '@/lib/i18n-context'
 
 interface FIRFormData {
@@ -130,6 +132,8 @@ export default function FileComplaintPage() {
     requestId: string | null
   } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [showHelplineModal, setShowHelplineModal] = useState(false)
+  const [showGoldenHourModal, setShowGoldenHourModal] = useState(false)
 
   const [attachedFileName, setAttachedFileName] = useState<string | null>(null)
   const [attachedSha256, setAttachedSha256] = useState<string | null>(null)
@@ -140,10 +144,12 @@ export default function FileComplaintPage() {
   const [otpInput, setOtpInput] = useState('')
   const [otpVerified, setOtpVerified] = useState(false)
   const [otpSecondsLeft, setOtpSecondsLeft] = useState(0)
-  const [certInSeconds, setCertInSeconds] = useState(6 * 3600)
+  const [lostMoneySeconds, setLostMoneySeconds] = useState(15 * 60)
+  const [certInSeconds, setCertInSeconds] = useState(5 * 3600)
 
   useEffect(() => {
     const timer = setInterval(() => {
+      setLostMoneySeconds((prev) => (prev > 0 ? prev - 1 : 0))
       setCertInSeconds((prev) => (prev > 0 ? prev - 1 : 0))
       setOtpSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0))
     }, 1000)
@@ -155,6 +161,12 @@ export default function FileComplaintPage() {
     const m = Math.floor((secs % 3600) / 60)
     const s = secs % 60
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+  }
+
+  const formatMMSS = (secs: number) => {
+    const m = Math.floor(secs / 60)
+    const s = secs % 60
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
   }
 
   const {
@@ -357,28 +369,53 @@ export default function FileComplaintPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
-            <a
-              href="tel:1930"
-              className="px-4 py-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] transition-colors flex items-center gap-3"
+            <button
+              type="button"
+              onClick={() => setShowHelplineModal(true)}
+              className="text-left px-4 py-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] hover:border-[#FCA5A5] transition-all flex items-center gap-3 cursor-pointer group shadow-2xs active:scale-[0.99]"
+              title="Lost Money? Call First — Dial 1930. Click for urgent steps and call script."
+              aria-label="Lost Money? Call First — Dial 1930. Click for emergency instructions and call script"
             >
-              <PhoneCall className="w-5 h-5 text-[#DC2626] shrink-0" />
-              <div>
-                <div className="text-[11px] font-bold text-[#991B1B]">Lost Money? Call First</div>
-                <div className="text-base font-bold text-[#DC2626]">Dial 1930</div>
-                <div className="text-[10px] text-[#7F1D1D]">Freeze fraud transactions</div>
+              <PhoneCall className="w-5 h-5 text-[#DC2626] shrink-0 group-hover:scale-110 transition-transform" />
+              <div className="flex-1 min-w-0">
+                <div className="text-[11px] font-bold text-[#991B1B] flex items-center justify-between">
+                  <span>Lost Money? Call First</span>
+                  <span className="text-[9px] font-semibold text-[#DC2626] uppercase tracking-wider bg-[#FFFFFF]/80 px-1 rounded border border-[#FECACA]">
+                    Guide &amp; Script
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-base font-bold text-[#DC2626]">Dial 1930</div>
+                  <div className="text-xs font-mono font-bold text-[#DC2626] bg-[#FEE2E2] px-2 py-0.5 rounded border border-[#FECACA] tabular-nums flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-[#DC2626]" />
+                    {formatMMSS(lostMoneySeconds)}
+                  </div>
+                </div>
+                <div className="text-[10px] text-[#7F1D1D]">Freeze fraud transactions (15m window)</div>
               </div>
-            </a>
+            </button>
 
-            <div className="px-4 py-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center gap-3">
-              <Clock className="w-5 h-5 text-[#D97706] shrink-0" />
-              <div>
-                <div className="text-[11px] font-bold text-[#92400E]">6-Hour Reporting Window</div>
+            <button
+              type="button"
+              onClick={() => setShowGoldenHourModal(true)}
+              className="text-left px-4 py-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] hover:bg-[#FEF3C7] hover:border-[#FCD34D] transition-all flex items-center gap-3 cursor-pointer group shadow-2xs active:scale-[0.99]"
+              title="The Golden Hour — Every Minute Matters. Click for immediate action guide &amp; checklist."
+              aria-label="Golden Hour Reporting Window. Click for action guide and interactive checklist"
+            >
+              <Clock className="w-5 h-5 text-[#D97706] shrink-0 group-hover:scale-110 transition-transform" />
+              <div className="flex-1 min-w-0">
+                <div className="text-[11px] font-bold text-[#92400E] flex items-center justify-between">
+                  <span>5-Hour Reporting Window</span>
+                  <span className="text-[9px] font-semibold text-[#92400E] uppercase tracking-wider bg-[#FFFFFF]/80 px-1 rounded border border-[#FDE68A]">
+                    Action Guide
+                  </span>
+                </div>
                 <div className="text-base font-mono font-bold text-[#1E2420] tabular-nums">
                   {formatDuration(certInSeconds)}
                 </div>
-                <div className="text-[10px] text-[#92400E]">CERT-In / Golden Hour target</div>
+                <div className="text-[10px] text-[#92400E]">The Golden Hour • Every Minute Matters</div>
               </div>
-            </div>
+            </button>
           </div>
         </div>
       </section>
@@ -785,6 +822,26 @@ export default function FileComplaintPage() {
           </TerminalCard>
         </div>
       </div>
+
+      <Helpline1930Modal
+        isOpen={showHelplineModal}
+        onClose={() => setShowHelplineModal(false)}
+        prefill={{
+          lossAmount: watch('lossAmount'),
+          victimBank: watch('victimBank'),
+          transactionId: watch('transactionId'),
+          incidentDate: watch('incidentDate'),
+          incidentTime: watch('incidentTime'),
+          attackType: watch('attackType'),
+        }}
+      />
+
+      <GoldenHourModal
+        isOpen={showGoldenHourModal}
+        onClose={() => setShowGoldenHourModal(false)}
+        countdownSeconds={certInSeconds}
+        formatDuration={formatDuration}
+      />
     </div>
   )
 }
