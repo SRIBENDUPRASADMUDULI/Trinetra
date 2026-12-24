@@ -338,9 +338,9 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
           <Link
             href="/nlp"
-            className="px-6 py-3.5 rounded-full bg-[#1C201D] hover:bg-black text-white dark:bg-emerald-600 dark:hover:bg-emerald-500 font-bold text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-md hover:scale-[1.02]"
+            className="px-6 py-3.5 rounded-full bg-emerald-100/80 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:border-transparent dark:text-white font-bold text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-md hover:scale-[1.02]"
           >
-            <MessageSquare size={18} className="text-emerald-400" />
+            <MessageSquare size={18} className="text-emerald-800 dark:text-emerald-400" />
             <span>{t('Check a Scam Link or SMS', 'संदिग्ध लिंक या SMS जांचें')}</span>
             <ArrowRight size={16} />
           </Link>
